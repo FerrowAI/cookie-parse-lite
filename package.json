@@ -1,18 +1,25 @@
 {
   "name": "@ferrow/cookie-parse-lite",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "HTTP cookie parsing and serialization with attribute validation and Set-Cookie parsing",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.js"
     }
   },
+  "files": [
+    "dist",
+    "llms.txt"
+  ],
   "scripts": {
     "build": "tsc -p tsconfig.json",
-    "type-check": "tsc --noEmit -p tsconfig.json"
+    "type-check": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test && node examples/demo.js",
+    "prepublishOnly": "npm test"
   },
   "keywords": [
     "cookie",
@@ -24,10 +31,22 @@
   ],
   "author": "Ruzylo-cloud",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/FerrowAI/cookie-parse-lite.git"
+  },
+  "homepage": "https://github.com/FerrowAI/cookie-parse-lite#readme",
+  "bugs": {
+    "url": "https://github.com/FerrowAI/cookie-parse-lite/issues"
+  },
   "engines": {
     "node": ">=18"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "devDependencies": {
-    "typescript": "^5.0.0"
+    "typescript": "^5.0.0",
+    "@types/node": "^20.0.0"
   }
 }

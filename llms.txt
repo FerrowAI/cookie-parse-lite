@@ -31,7 +31,7 @@ npm install @ferrow/cookie-parse-lite
 ## Use
 
 ```typescript
-import { parse, serialize, parseSetCookie } from "cookie-parse-lite";
+import { parse, serialize, parseSetCookie } from "@ferrow/cookie-parse-lite";
 
 const cookies = parse("sessionId=abc123; theme=dark");
 

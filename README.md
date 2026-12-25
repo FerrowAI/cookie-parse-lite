@@ -10,7 +10,7 @@ HTTP cookie parsing and serialization with Set-Cookie attribute support and Same
 ## Quick Start
 
 ```typescript
-import { parse, serialize } from "cookie-parse-lite";
+import { parse, serialize } from "@ferrow/cookie-parse-lite";
 
 const cookies = parse("sessionId=abc123; theme=dark");
 
@@ -30,6 +30,8 @@ Parse a Cookie request header into a name→value map.
 ### `serialize(name: string, value: string, attributes?: CookieAttributes): string`
 
 Create a Set-Cookie header string. Enforces SameSite=None requires Secure flag.
+
+Throws if the name, value, domain or path contains characters that could add attributes or header lines (`;`, line breaks) or a space in the value. Encode such values first, for example with `encodeURIComponent()`; `parse()` returns values as they were sent, without decoding.
 
 ### `parseSetCookie(header: string): ParsedCookie`
 

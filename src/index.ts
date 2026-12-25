@@ -8,6 +8,13 @@ export interface CookieAttributes {
   sameSite?: "Strict" | "Lax" | "None";
 }
 
+/** Characters allowed in a cookie name (RFC 6265 token). */
+const COOKIE_NAME = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
+/** Printable ASCII without space and ";", so a value can't add attributes or header lines. */
+const COOKIE_VALUE = /^[\x21-\x3a\x3c-\x7e]*$/;
+/** Domain and path: printable ASCII without ";". */
+const ATTRIBUTE_VALUE = /^[\x20-\x3a\x3c-\x7e]*$/;
+
 export interface ParsedCookie {
   name: string;
   value: string;
@@ -28,7 +35,8 @@ export function parse(cookieHeader: string): Map<string, string> {
     const name = part.substring(0, eqIndex).trim();
     const value = part.substring(eqIndex + 1).trim();
 
-    cookies.set(name, value);
+    // Browsers send the most specific cookie first, so the first one wins.
+    if (!cookies.has(name)) cookies.set(name, value);
   }
 
   return cookies;
@@ -39,6 +47,31 @@ export function serialize(
   value: string,
   attributes?: CookieAttributes
 ): string {
+  if (!COOKIE_NAME.test(name)) {
+    throw new Error(`invalid cookie name: ${JSON.stringify(name)}`);
+  }
+  if (!COOKIE_VALUE.test(value)) {
+    throw new Error(`cookie "${name}" has a value with a space, ";" or control character: encode it first, for example with encodeURIComponent()`);
+  }
+  for (const key of ["domain", "path"] as const) {
+    const text = attributes?.[key];
+    if (text !== undefined && !ATTRIBUTE_VALUE.test(text)) {
+      throw new Error(`invalid cookie ${key}: ${JSON.stringify(text)}`);
+    }
+  }
+  if (attributes?.maxAge !== undefined && !Number.isInteger(attributes.maxAge)) {
+    throw new Error("Max-Age must be a whole number of seconds");
+  }
+
+  const expires = attributes?.expires;
+  if (expires && !(expires instanceof Date && !Number.isNaN(expires.getTime()))) {
+    throw new Error("Expires must be a valid Date");
+  }
+  const sameSite: unknown = attributes?.sameSite;
+  if (sameSite && sameSite !== "Strict" && sameSite !== "Lax" && sameSite !== "None") {
+    throw new Error(`SameSite must be "Strict", "Lax" or "None", got ${JSON.stringify(sameSite)}`);
+  }
+
   let cookie = `${name}=${value}`;
 
   if (attributes) {
@@ -76,6 +109,7 @@ export function parseSetCookie(header: string): ParsedCookie {
   const [nameValue, ...attrParts] = parts;
 
   const eqIndex = nameValue.indexOf("=");
+  if (eqIndex === -1) throw new Error("invalid Set-Cookie header: no \"=\" in the name and value part");
   const name = nameValue.substring(0, eqIndex).trim();
   const value = nameValue.substring(eqIndex + 1).trim();
 
